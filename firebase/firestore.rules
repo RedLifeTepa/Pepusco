@@ -1,0 +1,108 @@
+rules_version = '2';
+// Pepusco · Mezcla v1.0.0 — reglas adaptadas de RPM Inmobiliario V12.2.8.
+// Mismo modelo: perfiles en users/{uid} con rol y aislamiento por equipo
+// para CRM. Colecciones renombradas al dominio Pepusco:
+//   publicProyectos (catálogo público), proyectos (gestión interna),
+//   publicDiagnosticos / publicContacts (solicitudes del portal),
+//   cotizaciones (folio COT-), crmContacts / crmActivities.
+// Publicar con: firebase deploy --only firestore:rules
+// (proyecto Firebase nuevo de Pepusco, cuando Bryan lo pase).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn(){ return request.auth != null; }
+    function userDoc(){ return get(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function userExists(){ return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function role(){ return userExists() && userDoc().data.get('active', false) == true && userDoc().data.get('status', 'activo') == 'activo' ? userDoc().data.role : null; }
+    function isStaff(){ return role() in ['superadmin','admin','administrador','direccion','broker','consultor','asesor','vendedor','cobranza','consulta']; }
+    function isWriter(){ return role() in ['superadmin','admin','administrador','direccion','broker','consultor','asesor','vendedor','cobranza']; }
+    function isAdmin(){ return role() in ['superadmin','admin','administrador']; }
+    function isLeadManager(){ return isAdmin(); }
+    function crmAccess(data){ return isAdmin() || request.auth.uid in data.teamPath; }
+    function ownerProfile(d){ return get(/databases/$(database)/documents/users/$(d.ownerUid)); }
+    function validOwnership(d){
+      return d.ownerUid is string && d.ownerUid.size() > 0 && d.teamPath is list
+        && ownerProfile(d).data.get('active',false) == true
+        && d.teamPath == ownerProfile(d).data.get('ancestorUids',[]).concat([d.ownerUid])
+        && crmAccess(d);
+    }
+    function sameOwner(a,b){ return a.ownerUid == b.ownerUid && a.teamPath == b.teamPath; }
+    function immutable(fields){ return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields); }
+    function parentPath(kind,id){ return /databases/$(database)/documents/$(kind)/$(id); }
+    function linked(d,kind,id){ return id is string && id.size()>0 && sameOwner(d, get(parentPath(kind,id)).data); }
+
+    function validPublicDiagnostico(){
+      return request.resource.data.keys().hasOnly(['folio','name','phone','normalizedPhone','email','service','space','area','location','timeline','details','consent','source','status','createdAt'])
+        && request.resource.data.folio is string && request.resource.data.folio.size() >= 5 && request.resource.data.folio.size() <= 30
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 120
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 25
+        && request.resource.data.normalizedPhone is string && request.resource.data.normalizedPhone.matches('^[0-9]{7,15}$')
+        && request.resource.data.email is string && request.resource.data.email.size() <= 160
+        && request.resource.data.get('service') is string && request.resource.data.get('service').size() <= 120
+        && request.resource.data.space is string && request.resource.data.space.size() <= 80
+        && request.resource.data.area is number && request.resource.data.area >= 0 && request.resource.data.area <= 1000000
+        && request.resource.data.location is string && request.resource.data.location.size() <= 160
+        && request.resource.data.timeline is string && request.resource.data.timeline.size() <= 80
+        && request.resource.data.details is string && request.resource.data.details.size() <= 2000
+        && request.resource.data.consent == true && request.resource.data.source == 'diagnostico'
+        && request.resource.data.status == 'nuevo'
+        && request.resource.data.createdAt != null;
+    }
+    function validPublicContact(){
+      return request.resource.data.keys().hasOnly(['folio','name','phone','normalizedPhone','email','service','details','consent','source','status','createdAt'])
+        && request.resource.data.folio is string && request.resource.data.folio.size() >= 5 && request.resource.data.folio.size() <= 30
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 120
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 25
+        && request.resource.data.normalizedPhone is string && request.resource.data.normalizedPhone.matches('^[0-9]{7,15}$')
+        && request.resource.data.email is string && request.resource.data.email.size() <= 160
+        && request.resource.data.get('service') is string && request.resource.data.get('service').size() <= 120
+        && request.resource.data.details is string && request.resource.data.details.size() <= 2000
+        && request.resource.data.consent == true && request.resource.data.source == 'contacto'
+        && request.resource.data.status == 'nuevo'
+        && request.resource.data.createdAt != null;
+    }
+    function validCotizacion(){
+      return request.resource.data.keys().hasOnly(['folio','client','service','area','pricePerM2','subtotal','anticipoPct','anticipo','saldo','months','monthly','total','notes','createdAt'])
+        && request.resource.data.folio is string && request.resource.data.folio.size() >= 5 && request.resource.data.folio.size() <= 30
+        && request.resource.data.client is string && request.resource.data.client.size() <= 120
+        && request.resource.data.get('service') is string && request.resource.data.get('service').size() <= 120
+        && request.resource.data.area is number && request.resource.data.area > 0 && request.resource.data.area <= 1000000
+        && request.resource.data.pricePerM2 is number && request.resource.data.pricePerM2 >= 0
+        && request.resource.data.subtotal is number && request.resource.data.subtotal >= 0
+        && request.resource.data.anticipoPct is number && request.resource.data.anticipoPct >= 0 && request.resource.data.anticipoPct <= 100
+        && request.resource.data.anticipo is number && request.resource.data.anticipo >= 0
+        && request.resource.data.saldo is number && request.resource.data.saldo >= 0
+        && request.resource.data.months is number && request.resource.data.months >= 0 && request.resource.data.months <= 60
+        && request.resource.data.monthly is number && request.resource.data.monthly >= 0
+        && request.resource.data.total is number && request.resource.data.total >= 0
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 500
+        && request.resource.data.createdAt != null;
+    }
+
+    match /publicSettings/{settingId} { allow read: if settingId in ['communication','branding','services']; allow create, update: if isAdmin() && settingId in ['communication','branding','services']; allow delete: if isAdmin(); }
+    match /publicProyectos/{id} { allow read: if true; allow write: if isWriter(); }
+    match /publicDiagnosticos/{id} { allow create: if validPublicDiagnostico(); allow read, update: if isLeadManager(); allow delete: if isAdmin(); }
+    match /publicContacts/{id} { allow create: if validPublicContact(); allow read, update: if isLeadManager(); allow delete: if isAdmin(); }
+    match /proyectos/{id} { allow read: if isStaff(); allow write: if isWriter(); }
+    match /cotizaciones/{id} { allow create: if validCotizacion(); allow read: if isStaff(); allow update: if isAdmin(); allow delete: if isAdmin(); }
+    match /users/{id} { allow read: if signedIn() && (request.auth.uid == id || isAdmin()); allow write: if false; }
+    match /teamAudit/{id} { allow read: if isAdmin(); allow write: if false; }
+    match /counters/{id} { allow read, write: if false; }
+    match /crmContacts/{id} {
+      allow read: if isStaff() && crmAccess(resource.data);
+      allow create: if isWriter() && validOwnership(request.resource.data);
+      allow update: if isWriter() && crmAccess(resource.data) && (
+        (immutable(['ownerUid','teamPath','deleted','deletedAt','deletedByUid']))
+        || (isAdmin() && immutable(['ownerUid','teamPath']))
+      );
+      allow delete: if false;
+    }
+    match /crmActivities/{id} {
+      allow read: if isStaff() && crmAccess(resource.data);
+      allow create: if isWriter() && crmAccess(request.resource.data)
+        && sameOwner(request.resource.data, getAfter(parentPath('crmContacts', request.resource.data.contactId)).data);
+      allow update, delete: if false;
+    }
+    match /settings/{id} { allow read: if isStaff(); allow write: if isAdmin(); }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
