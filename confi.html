@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#102620">
+  <title>Panel PepusCo · Administración</title>
+  <link rel="icon" href="assets/pepusco-logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/css/admin.css?v=1.0.0">
+</head>
+<body>
+  <!-- Puerta de acceso: solo Firebase Auth (correo y contraseña) con
+       perfil users/{uid} autorizado (ver config/firebase-config.js). -->
+  <div class="auth-backdrop" id="authGate">
+    <div class="auth-card">
+      <img src="assets/pepusco-logo.png" alt="PepusCo Soluciones Constructivas">
+      <h1>Panel PepusCo</h1>
+      <p>Administración de proyectos, diagnósticos, CRM y cotizaciones.</p>
+      <form class="auth-form" id="authForm">
+        <label>Correo electrónico
+          <input type="email" name="email" autocomplete="username" placeholder="tu@correo.com" required>
+        </label>
+        <label>Contraseña
+          <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required>
+        </label>
+        <p class="auth-error" id="authError" role="alert"></p>
+        <button class="button" type="submit">Entrar al panel</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="admin-shell" id="adminApp" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="assets/pepusco-logo.png" alt="PepusCo">
+        <small>Panel de administración</small>
+      </div>
+      <nav class="side-nav" aria-label="Secciones del panel">
+        <button class="nav-item active" data-panel="dashboard">▦ <span>Panel</span></button>
+        <button class="nav-item" data-panel="diagnosticos">✉ <span>Diagnósticos</span> <b id="navDiagCount">0</b></button>
+        <button class="nav-item" data-panel="proyectos">▤ <span>Proyectos</span></button>
+        <button class="nav-item" data-panel="servicios">⬡ <span>Servicios</span></button>
+        <button class="nav-item" data-panel="cotizaciones">▧ <span>Cotizaciones</span></button>
+        <button class="nav-item" data-panel="crm">◉ <span>CRM</span></button>
+        <button class="nav-item" data-panel="configuracion">⚙ <span>Configuración</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <strong id="userName">—</strong>
+        <small id="userMeta">—</small>
+        <button class="text-button" id="signOutBtn" type="button">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <div>
+          <h1 id="panelTitle">Panel</h1>
+          <p id="panelSubtitle">Resumen de la operación de PepusCo.</p>
+        </div>
+        <span class="mode-badge firebase" id="modeBadge"><span class="dot"></span><span id="modeBadgeText">Firebase: conectando…</span></span>
+      </header>
+
+      <!-- PANEL -->
+      <section class="admin-panel active" id="panel-dashboard">
+        <div class="metric-grid">
+          <div class="metric-card"><span>Diagnósticos nuevos</span><strong id="mDiagNew">0</strong><small>Por atender</small></div>
+          <div class="metric-card"><span>Diagnósticos totales</span><strong id="mDiagTotal">0</strong><small>Este registro</small></div>
+          <div class="metric-card"><span>Proyectos publicados</span><strong id="mProjects">0</strong><small>Visibles en la web</small></div>
+          <div class="metric-card"><span>Cotizaciones guardadas</span><strong id="mQuotes">0</strong><small id="mQuotesTotal">Total estimado $0</small></div>
+        </div>
+        <div class="data-card">
+          <div class="card-head">
+            <div><h2>Diagnósticos recientes</h2><p>Últimas solicitudes del portal (diagnóstico y contacto).</p></div>
+            <button class="button button-outline button-small" type="button" data-goto="diagnosticos">Ver todos</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Folio</th><th>Cliente</th><th>Servicio</th><th>Superficie</th><th>Estado</th><th>Fecha</th></tr></thead>
+            <tbody id="recentDiagBody"><tr><td colspan="6">Cargando…</td></tr></tbody>
+          </table></div>
+        </div>
+        <div class="data-card">
+          <div class="card-head">
+            <div><h2>Embudo comercial</h2><p>Diagnósticos por etapa del proceso.</p></div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Etapa</th><th>Cantidad</th></tr></thead>
+            <tbody id="funnelBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- DIAGNÓSTICOS -->
+      <section class="admin-panel" id="panel-diagnosticos">
+        <div class="data-card">
+          <div class="card-head">
+            <div><h2>Diagnósticos y solicitudes</h2><p>Del portal público. Haz clic en una tarjeta para ver el detalle y avanzar la etapa.</p></div>
+            <button class="button button-outline button-small" type="button" id="reloadDiag">Actualizar</button>
+          </div>
+          <div class="table-toolbar">
+            <input type="search" id="diagSearch" placeholder="Buscar por nombre, folio o teléfono…">
+            <select id="diagStatusFilter">
+              <option value="all">Todas las etapas</option>
+              <option value="nuevo">Nuevo</option>
+              <option value="contactado">Contactado</option>
+              <option value="propuesta">Propuesta</option>
+              <option value="obra">En obra</option>
+              <option value="cerrado">Cerrado</option>
+              <option value="perdido">Perdido</option>
+            </select>
+          </div>
+          <div class="kanban" id="diagKanban"></div>
+        </div>
+      </section>
+
+      <!-- PROYECTOS -->
+      <section class="admin-panel" id="panel-proyectos">
+        <div class="data-card">
+          <div class="card-head">
+            <div><h2>Proyectos</h2><p>Los publicados aparecen en la galería pública (proyectos.html y el inicio).</p></div>
+            <button class="button button-small" type="button" id="newProjectBtn">+ Nuevo proyecto</button>
+          </div>
+          <div class="table-toolbar">
+            <input type="search" id="projectSearch" placeholder="Buscar proyecto…">
+            <select id="projectServiceFilter">
+              <option value="all">Todos los servicios</option>
+              <option value="Pisos epóxicos">Pisos epóxicos</option>
+              <option value="Microcemento">Microcemento</option>
+              <option value="Impermeabilización">Impermeabilización</option>
+            </select>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Proyecto</th><th>Servicio</th><th>Espacio</th><th>Ubicación</th><th>m²</th><th>Publicado</th><th></th></tr></thead>
+            <tbody id="projectsBody"><tr><td colspan="7">Cargando…</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- SERVICIOS -->
+      <section class="admin-panel" id="panel-servicios">
+        <div class="data-card">
+          <div class="card-head">
+            <div><h2>Servicios</h2><p>El precio por m² alimenta el cotizador público. Son valores estimados: confírmalos antes de publicar.</p></div>
+            <button class="button button-small" type="button" id="newServiceBtn">+ Nuevo servicio</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Servicio</th><th>Precio por m²</th><th>Descripción</th><th>Activo</th><th></th></tr></thead>
+            <tbody id="servicesBody"><tr><td colspan="5">Cargando…</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- COTIZACIONES -->
+      <section class="admin-panel" id="panel-cotizaciones">
+        <div class="data-card">
+          <div class="card-head">
+            <div><h2>Cotizaciones guardadas</h2><p>Generadas desde el cotizador público (folio COT-) o desde aquí.</p></div>
+            <button class="button button-small" type="button" id="newQuoteBtn">+ Nueva cotización</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Folio</th><th>Cliente</th><th>Servicio</th><th>m²</th><th>Total estimado</th><th>Fecha</th><th></th></tr></thead>
+            <tbody id="quotesBody"><tr><td colspan="7">Cargando…</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- CRM -->
+      <section class="admin-panel" id="panel-crm">
+        <div class="data-card">
+          <div class="card-head">
+            <div><h2>CRM — Contactos</h2><p>Prospectos y clientes. Convierte un diagnóstico en contacto desde su detalle.</p></div>
+            <button class="button button-small" type="button" id="newCrmBtn">+ Nuevo contacto</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Contacto</th><th>Teléfono</th><th>Servicio de interés</th><th>Etapa</th><th></th></tr></thead>
+            <tbody id="crmBody"><tr><td colspan="5">Cargando…</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- CONFIGURACIÓN -->
+      <section class="admin-panel" id="panel-configuracion">
+        <div class="data-card">
+          <h2>Datos de contacto y marca</h2>
+          <p>Estos datos se muestran en el portal público cuando estén definidos.</p>
+          <form class="form-grid" id="settingsForm">
+            <label>Teléfono<input name="phone" type="tel" placeholder="Ej. 378 123 4567"></label>
+            <label>Correo electrónico<input name="email" type="email" placeholder="contacto@pepusco.mx"></label>
+            <label>WhatsApp<input name="whatsapp" type="tel" placeholder="Ej. 523781234567"></label>
+            <label>Domicilio / cobertura<input name="address" type="text" placeholder="Tepatitlán de Morelos, Jalisco"></label>
+            <label class="full">Nombre de marca<input name="brandName" type="text" value="PepusCo"></label>
+            <label class="full">Lema<input name="tagline" type="text" value="Soluciones Constructivas"></label>
+            <div class="modal-actions" style="grid-column:1/-1">
+              <button class="button" type="submit">Guardar configuración</button>
+            </div>
+          </form>
+        </div>
+        <div class="data-card">
+          <h2>Conexión Firebase</h2>
+          <p id="firebaseStatusText">Comprobando…</p>
+          <p>El panel está conectado al proyecto Firebase de Pepusco
+          (<code>config/firebase-config.js</code>). Para que funcione de punta
+          a punta, en la consola de Firebase falta: 1) publicar las reglas de
+          <code>firebase/firestore.rules</code> (Firestore &gt; Reglas) y los
+          índices de <code>firebase/firestore.indexes.json</code>; 2) activar
+          Authentication con Email/Password y crear el usuario del panel;
+          3) crear su documento <code>users/{uid}</code> con rol autorizado
+          (ver <code>firebase/README.md</code>).</p>
+        </div>
+        <div class="data-card">
+          <h2>Acceso al panel</h2>
+          <p>El panel vive en <code>confi.html</code> y no está enlazado desde el sitio público
+          (igual que en Inmobiliaria). El acceso es con correo y contraseña de
+          Firebase Authentication y el perfil <code>users/{uid}</code> con rol autorizado.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal genérico -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalBox" role="dialog" aria-modal="true">
+      <button class="modal-close" type="button" id="modalClose" aria-label="Cerrar">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="version-badge" title="Versión de la mezcla">PEPUSCO · MEZCLA V1.0.0</div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="config/firebase-config.js?v=1.0.0"></script>
+  <script src="src/js/pepusco-data.js?v=1.1.0"></script>
+  <script src="src/js/admin.js?v=1.1.0"></script>
+</body>
+</html>

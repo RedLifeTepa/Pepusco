@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Cuando exista el dominio oficial, agrega aquí:
+# Sitemap: https://DOMINIO-OFICIAL/sitemap.xml

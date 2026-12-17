@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102620">
+  <meta name="description" content="Solicita un diagnóstico inicial para pisos epóxicos, microcemento o impermeabilización en Jalisco. Comparte los datos de tu proyecto.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><meta name="author" content="PepusCo"><meta name="geo.region" content="MX-JAL"><meta name="geo.placename" content="Jalisco, México">
+  <meta property="og:locale" content="es_MX"><meta property="og:type" content="website"><meta property="og:site_name" content="PepusCo"><meta property="og:title" content="Diagnóstico de Proyecto | PepusCo"><meta property="og:description" content="Comparte los datos principales de tu proyecto y recibe un folio de atención.">
+  <meta name="twitter:card" content="summary"><meta name="twitter:title" content="Diagnóstico PepusCo"><meta name="twitter:description" content="Inicia la evaluación de tu proyecto en Jalisco.">
+  <title>Diagnóstico de Pisos e Impermeabilización | PepusCo</title>
+  <!-- SEO-DOMINIO: agregar canonical, og:url y og:image cuando exista el dominio oficial. -->
+  <link rel="icon" href="assets/pepusco-logo.png" type="image/png"><link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="src/css/extra.css?v=1.0.0">
+</head>
+<body data-page="diagnostico">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header"><div class="container nav-wrap"><a class="brand" href="index.html" aria-label="PepusCo, página de inicio"><img src="assets/pepusco-logo.png" alt="PepusCo Soluciones Constructivas"></a><button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button><nav class="main-nav" id="main-nav" aria-label="Navegación principal"><a data-nav="inicio" href="index.html">Inicio</a><a data-nav="servicios" href="servicios.html">Servicios</a><a data-nav="proyectos" href="proyectos.html">Proyectos</a><a data-nav="asesorias" href="asesorias.html">Asesorías</a><a data-nav="contacto" href="contacto.html">Contacto</a></nav><a class="button button-small nav-cta" href="diagnostico.html" aria-current="page">Solicitar diagnóstico <span aria-hidden="true">→</span></a></div></header>
+
+  <main id="contenido">
+    <section class="page-hero"><div class="container"><nav class="breadcrumbs" aria-label="Migas de pan"><a href="index.html">Inicio</a><span>/</span><span>Diagnóstico</span></nav><p class="eyebrow">Evaluación inicial</p><h1>Cuéntanos sobre <span>tu proyecto</span></h1><p>Completa la información disponible. El resultado genera un folio preliminar para organizar la siguiente etapa de atención.</p></div></section>
+
+    <section class="section surface"><div class="container form-layout">
+      <aside class="form-side"><p class="eyebrow">Antes de comenzar</p><h2>La información correcta mejora la recomendación</h2><p>No necesitas conocer todos los datos técnicos. Comparte lo que sabes y describe el resultado que buscas.</p><ul class="check-list"><li>Metraje aproximado</li><li>Ubicación del proyecto</li><li>Uso del espacio</li><li>Condición actual</li></ul><img src="assets/casco-pepusco.png" alt="Casco de seguridad PepusCo"></aside>
+      <form class="lead-form js-lead-form" novalidate>
+        <label>Servicio de interés<select name="service" required><option value="">Selecciona un servicio</option><option value="Pisos epóxicos">Pisos epóxicos</option><option value="Microcemento">Microcemento</option><option value="Impermeabilización">Impermeabilización</option><option value="Asesoría general">No estoy seguro</option></select></label>
+        <label>Tipo de espacio<select name="space" required><option value="">Selecciona una opción</option><option>Industrial</option><option>Comercial</option><option>Residencial</option><option>Otro</option></select></label>
+        <label>Metros cuadrados aproximados<input name="area" type="number" min="1" step="1" placeholder="Ej. 120" required></label>
+        <label>Ubicación<input name="location" type="text" autocomplete="address-level2" placeholder="Ciudad o municipio" required></label>
+        <label>Nombre<input name="name" type="text" autocomplete="name" required></label>
+        <label>Teléfono<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos" required></label>
+        <label>Correo electrónico<input name="email" type="email" autocomplete="email"></label>
+        <label>Tiempo estimado para iniciar<select name="timeline"><option>Por definir</option><option>Lo antes posible</option><option>En 1 a 3 meses</option><option>En más de 3 meses</option></select></label>
+        <label class="field-wide">Describe el estado actual y el resultado que buscas<textarea name="details" required></textarea></label>
+        <label class="consent field-wide"><input name="privacy" type="checkbox" required><span>Acepto el aviso de privacidad y autorizo a PepusCo a contactarme.</span></label>
+        <p class="form-message field-wide" role="alert" aria-live="polite"></p>
+        <button class="button field-wide" type="submit">Generar folio preliminar <span aria-hidden="true">→</span></button>
+      </form>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="container footer-grid"><div class="footer-brand"><a href="index.html"><img src="assets/pepusco-logo.png" alt="PepusCo"></a><p>Soluciones técnicas para superficies industriales, comerciales y residenciales.</p></div><div><h2>Explorar</h2><div class="footer-links"><a href="index.html">Inicio</a><a href="servicios.html">Servicios</a><a href="proyectos.html">Proyectos</a></div></div><div><h2>Atención</h2><div class="footer-links"><a href="asesorias.html">Asesorías</a><a href="diagnostico.html">Diagnóstico</a><a href="contacto.html">Contacto</a></div></div><div><h2>Soluciones</h2><div class="footer-links"><a href="servicios.html#epoxicos">Pisos epóxicos</a><a href="servicios.html#microcemento">Microcemento</a><a href="servicios.html#impermeabilizacion">Impermeabilización</a></div></div></div><div class="container footer-bottom"><span>© <span data-year></span> PepusCo. Todos los derechos reservados.</span><span>Mezcla v1.0.0 · Pepusco v0.2.1-SEO + Inmobiliaria V12.4.0</span></div></footer>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="config/firebase-config.js?v=1.0.0"></script>
+  <script src="src/js/pepusco-data.js?v=1.1.0"></script>
+  <script src="src/js/proyectos.js?v=1.1.0"></script>
+  <script src="src/js/cotizador.js?v=1.1.0"></script>
+  <script src="app.js?v=1.1.0"></script>
+</body>
+</html>

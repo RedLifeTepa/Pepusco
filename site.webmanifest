@@ -1,0 +1,10 @@
+{
+  "name": "PepusCo Soluciones Constructivas",
+  "short_name": "PepusCo",
+  "description": "Pisos epóxicos, microcemento e impermeabilización en Jalisco y la región.",
+  "lang": "es-MX",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#102620",
+  "theme_color": "#102620"
+}
